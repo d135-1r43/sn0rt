@@ -2,111 +2,114 @@ package de.sn0rt;
 
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.junit.QuarkusTest;
-import io.quarkus.test.junit.QuarkusTestProfile;
-import io.quarkus.test.junit.TestProfile;
-import io.restassured.response.Response;
+import io.restassured.path.json.JsonPath;
 import jakarta.inject.Inject;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
-import java.net.URI;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-
 import static io.restassured.RestAssured.given;
-import static org.hamcrest.CoreMatchers.*;
+import static org.hamcrest.CoreMatchers.containsString;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Logs in through a real Keycloak started by Dev Services.
+ * Uses the realm that is deployed, keycloak/realm-sn0rt.json.
  */
 @QuarkusTest
-@TestProfile(KeycloakLoginTest.KeycloakEnabled.class)
 class KeycloakLoginTest
 {
-	private static final Pattern FORM_ACTION = Pattern.compile("action=\"([^\"]+)\"");
-
-	public static class KeycloakEnabled implements QuarkusTestProfile
-	{
-		@Override
-		public Map<String, String> getConfigOverrides()
-		{
-			return Map.of("sn0rt.keycloak.enabled", "true");
-		}
-	}
-
 	@Inject
 	UserRepository userRepository;
+
+	@Inject
+	ShortUrlRepository shortUrlRepository;
+
+	@ConfigProperty(name = "quarkus.oidc.auth-server-url")
+	String realmUrl;
 
 	@AfterEach
 	void cleanup()
 	{
-		QuarkusTransaction.requiringNew().run(() -> userRepository.delete("role", User.USER));
+		QuarkusTransaction.requiringNew().run(() -> {
+			shortUrlRepository.deleteAll();
+			userRepository.deleteAll();
+		});
 	}
 
 	@Test
-	void shouldKeepKeycloakUserWaitingUntilAccepted()
+	void shouldMakeFirstAdminChooseNewPassword()
 	{
-		// given - alice is an admin in Keycloak, which must not matter here
-		Map<String, String> session = logInWithKeycloak("alice");
-
-		// when & then
-		given().cookies(session).get("/admin").then().statusCode(403);
-		given().cookies(session).get("/account").then().statusCode(200).body(containsString("Waiting for approval"));
+		// given
+		KeycloakLogin browser = new KeycloakLogin().open("/login");
 
 		// when
-		User alice = QuarkusTransaction.requiringNew().call(() -> userRepository.listPending().getFirst());
-		given().auth().preemptive().basic("admin", "admin").redirects().follow(false).post("/admin/users/" + alice.id + "/accept").then().statusCode(303);
+		browser.submit("username", "admin", "password", "one-time-oink");
 
 		// then
-		assertEquals("alice", alice.displayName);
-		assertTrue(alice.isKeycloak());
-		given().cookies(session).get("/admin").then().statusCode(200).body(containsString("Your Short URLs (0)"));
-		given().cookies(session).get("/admin/users").then().statusCode(403);
+		assertTrue(browser.body().contains("Choose a password"));
+
+		// when
+		browser.submit("password-new", "truffle-truffle", "password-confirm", "truffle-truffle");
+
+		// then
+		assertEquals("/admin", browser.location().getPath());
+		given().cookies(browser.appCookies()).get("/admin/users").then().statusCode(200);
+	}
+
+	@Test
+	void shouldLetNewPersonRequestAccess()
+	{
+		// given
+		KeycloakLogin browser = new KeycloakLogin().open("/login");
+		String register = browser.body().replaceAll("(?s).*href=\"([^\"]*/registration[^\"]*)\".*", "$1").replace("&amp;", "&");
+
+		// when
+		browser.open(browser.location().resolve(register).toString())
+			.submit("username", "piggy", "email", "piggy@example.test", "reason", "Club newsletter", "password", "oink-oink-oink", "password-confirm", "oink-oink-oink");
+
+		// then
+		assertEquals("/account", browser.location().getPath());
+		assertTrue(browser.body().contains("Waiting for approval"));
+		User piggy = QuarkusTransaction.requiringNew().call(() -> userRepository.listPending().getFirst());
+		assertEquals("piggy", piggy.displayName);
+		assertEquals("Club newsletter", piggy.reason);
 	}
 
 	@Test
 	void shouldLogOutOfKeycloak()
 	{
 		// given
-		Map<String, String> session = logInWithKeycloak("bob");
+		KeycloakLogin browser = new KeycloakLogin().open("/login").submit("username", "carol", "password", "carol-oink-oink");
 
 		// when
-		String logout = given().cookies(session).redirects().follow(false).post("/logout").then().statusCode(303).extract().header("Location");
+		String logout = given().cookies(browser.appCookies()).redirects().follow(false).post("/logout").then().statusCode(303).extract().header("Location");
+		browser.open(logout);
 
 		// then
-		given().cookies(session).redirects().follow(false).get(logout)
-			.then().statusCode(302).header("Location", containsString("/protocol/openid-connect/logout"));
+		assertEquals("/", browser.location().getPath());
+		assertTrue(browser.open("/login").body().contains("Log in"));
 	}
 
-	private static Map<String, String> logInWithKeycloak(String username)
+	@Test
+	void shouldAcceptTokenFromDeviceLoginInApi()
 	{
-		Map<String, String> appCookies = new HashMap<>();
-		Map<String, String> keycloakCookies = new HashMap<>();
-		Response toKeycloak = get("/login/keycloak", appCookies);
-		Response loginForm = get(toKeycloak.header("Location"), keycloakCookies);
-		Matcher action = FORM_ACTION.matcher(loginForm.asString());
-		assertTrue(action.find(), () -> "Keycloak should show a login form, not: " + loginForm.statusLine() + loginForm.headers() + " after " + toKeycloak.header("Location"));
+		// given
+		JsonPath device = given().formParam("client_id", "sn0rt-cli").post(realmUrl + "/protocol/openid-connect/auth/device")
+			.then().statusCode(200).extract().jsonPath();
+		new KeycloakLogin().open(device.getString("verification_uri_complete"))
+			.submit("username", "alice", "password", "alice-oink-oink")
+			.submit("accept", "Yes");
 
-		Response toApp = given().urlEncodingEnabled(false).cookies(keycloakCookies).redirects().follow(false)
-			.formParam("username", username).formParam("password", username)
-			.post(URI.create(action.group(1).replace("&amp;", "&")));
+		// when
+		String token = given().formParam("client_id", "sn0rt-cli")
+			.formParam("grant_type", "urn:ietf:params:oauth:grant-type:device_code")
+			.formParam("device_code", device.getString("device_code"))
+			.post(realmUrl + "/protocol/openid-connect/token")
+			.then().statusCode(200).extract().path("access_token");
 
-		String next = toApp.header("Location");
-		while (next != null && !next.endsWith("/admin"))
-		{
-			next = get(next, appCookies).header("Location");
-		}
-		assertNotNull(next, "Login should end on the dashboard");
-		return appCookies;
-	}
-
-	private static Response get(String location, Map<String, String> cookies)
-	{
-		Response response = given().urlEncodingEnabled(false).cookies(cookies).redirects().follow(false).get(URI.create(location));
-		cookies.putAll(response.cookies());
-		return response;
+		// then
+		given().auth().oauth2(token).contentType("application/json").body("{\"url\":\"https://example.com\"}").post("/shorten")
+			.then().statusCode(200).body("originalUrl", containsString("example.com"));
+		given().auth().oauth2("not-a-token").get("/stats/any").then().statusCode(401);
 	}
 }

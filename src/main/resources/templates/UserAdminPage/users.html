@@ -35,7 +35,6 @@
                             {#if user.reason}<p class="reason">{user.reason}</p>{/if}
                             <div class="url-meta">
                                 {#if user.email}<span>{user.email}</span>{/if}
-                                <span>{#if user.keycloak}Keycloak{#else}sn0rt password{/if}</span>
                                 <span>Requested: {user.createdAt.format('yyyy-MM-dd HH:mm')}</span>
                             </div>
                         </div>
@@ -60,7 +59,6 @@
                             <div class="url-meta">
                                 {#if item.user.admin}<span>Admin</span>{/if}
                                 {#if item.user.email}<span>{item.user.email}</span>{/if}
-                                <span>{#if item.user.keycloak}Keycloak{#else}sn0rt password{/if}</span>
                                 <span>{item.links} {#if item.links == 1L}link{#else}links{/if}</span>
                             </div>
                         </div>

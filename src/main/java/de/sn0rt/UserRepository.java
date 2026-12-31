@@ -10,14 +10,15 @@ import java.util.Optional;
 @ApplicationScoped
 public class UserRepository implements PanacheRepository<User>
 {
-	public Optional<User> findByUsername(String username)
-	{
-		return find("username", username).firstResultOptional();
-	}
-
 	public Optional<User> findByOidcSubject(String oidcSubject)
 	{
 		return find("oidcSubject", oidcSubject).firstResultOptional();
+	}
+
+	/** The admin from before Keycloak was the only login. */
+	public Optional<User> findAdminWithoutLogin()
+	{
+		return find("role = ?1 and oidcSubject is null order by id", User.ADMIN).firstResultOptional();
 	}
 
 	public List<User> listPending()
@@ -33,15 +34,5 @@ public class UserRepository implements PanacheRepository<User>
 	public long countPending()
 	{
 		return count("status", UserStatus.PENDING);
-	}
-
-	public long countByUsername(String username)
-	{
-		return count("username", username);
-	}
-
-	public boolean existsByUsernameIgnoreCase(String username)
-	{
-		return count("lower(username) = lower(?1)", username) > 0;
 	}
 }

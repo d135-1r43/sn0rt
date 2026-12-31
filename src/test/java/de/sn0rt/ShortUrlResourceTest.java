@@ -2,6 +2,7 @@ package de.sn0rt;
 
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.RestAssured;
+import io.restassured.builder.RequestSpecBuilder;
 import io.restassured.http.ContentType;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -22,14 +23,14 @@ class ShortUrlResourceTest
 	@BeforeEach
 	void login()
 	{
-		RestAssured.authentication = RestAssured.preemptive().basic("admin", "admin");
+		RestAssured.requestSpecification = new RequestSpecBuilder().addCookies(KeycloakLogin.session("alice")).build();
 	}
 
 	@AfterEach
 	@Transactional
 	void cleanup()
 	{
-		RestAssured.authentication = RestAssured.DEFAULT_AUTH;
+		RestAssured.requestSpecification = null;
 		repository.deleteAll();
 	}
 

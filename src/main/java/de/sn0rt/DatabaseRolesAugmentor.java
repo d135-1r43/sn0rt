@@ -11,8 +11,8 @@ import jakarta.inject.Inject;
 import org.eclipse.microprofile.jwt.JsonWebToken;
 
 /**
- * Takes roles only from the database, never from the token, and grants none
- * until an admin has accepted the account.
+ * Keycloak says who is an admin. Everyone else gets no role until an admin has
+ * accepted the account.
  */
 @ApplicationScoped
 public class DatabaseRolesAugmentor implements SecurityIdentityAugmentor
@@ -34,17 +34,12 @@ public class DatabaseRolesAugmentor implements SecurityIdentityAugmentor
 	static class Roles
 	{
 		@Inject
-		UserRepository repository;
-
-		@Inject
 		UserService userService;
 
 		@ActivateRequestContext
 		SecurityIdentity apply(SecurityIdentity identity)
 		{
-			User user = identity.getPrincipal() instanceof JsonWebToken token
-				? userService.findOrCreateKeycloakUser(token)
-				: repository.findByUsername(identity.getPrincipal().getName()).orElseThrow();
+			User user = userService.findOrCreate((JsonWebToken)identity.getPrincipal(), identity.hasRole(User.ADMIN));
 
 			QuarkusSecurityIdentity.Builder builder = QuarkusSecurityIdentity.builder()
 				.setPrincipal(identity.getPrincipal())

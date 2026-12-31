@@ -1,0 +1,77 @@
+/* The sn0rt look for Keycloak's pages; colours match assets/sn0rt.css */
+@font-face { font-family: 'Inter'; src: url('../fonts/inter-latin.woff2') format('woff2'); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: 'Orbitron'; src: url('../fonts/orbitron-latin.woff2') format('woff2'); font-weight: 400 900; font-display: swap; }
+
+:root {
+    color-scheme: dark;
+    --bg: #1a0520;
+    --field: #16041b;
+    --line-strong: #96618f;
+    --text: #ffd6ea;
+    --text-muted: #d29bbd;
+    --pink: #ff7fb7;
+    --pink-light: #ffa6cd;
+    --danger: #ff9a85;
+    --body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --pf-v5-global--FontFamily--text: var(--body);
+    --pf-v5-global--FontFamily--heading: var(--body);
+}
+
+html { background: var(--bg); }
+.login-pf body, body#keycloak-bg { min-height: 100dvh; background: linear-gradient(180deg, #1a0520 0%, #2d0a3d 420px, #1a0520 1100px) no-repeat; color: var(--text); font: 400 1rem/1.6 var(--body); }
+
+.pf-v5-c-login { display: block; min-height: 100dvh; padding: clamp(32px, 9vh, 96px) 20px 40px; background: none; }
+.pf-v5-c-login__container { display: block; width: min(100%, 400px); max-width: none; margin: 0 auto; padding: 0; }
+.pf-v5-c-login__header { margin: 0 0 32px; padding: 0; }
+#kc-header #kc-header-wrapper { display: flex; align-items: center; gap: 10px; margin: 0; padding: 0; color: var(--pink) !important; font: 900 1.375rem/1.25 'Orbitron', var(--body); letter-spacing: 0.12em; text-transform: uppercase; }
+#kc-header-wrapper::before { content: ''; width: 48px; height: 48px; background: url('../img/sn0rt.svg') center / contain no-repeat; }
+
+.pf-v5-c-login__main { margin: 0; border: 0; background: none; box-shadow: none; }
+.pf-v5-c-login__main-header { display: block; padding: 0 0 20px; border: 0; }
+#kc-page-title { color: var(--text); font: 700 1.75rem/1.25 var(--body); }
+.pf-v5-c-login__main-body { padding: 0; }
+.pf-v5-c-login__main-footer { padding: 0; }
+.pf-v5-c-login__main-footer-band { margin: 0; padding: 24px 0 0; border: 0; background: none; color: var(--text); text-align: left; }
+
+.pf-v5-c-form { --pf-v5-c-form--GridGap: 18px; }
+.pf-v5-c-form__label, .pf-v5-c-form__label-text { color: var(--text); font-size: 0.9375rem; font-weight: 600; }
+.pf-v5-c-form__label-required, .subtitle { display: none; }
+
+.pf-v5-c-form-control { --pf-v5-c-form-control--BackgroundColor: transparent; background: transparent; }
+.pf-v5-c-form-control::before, .pf-v5-c-form-control::after { display: none; }
+.pf-v5-c-form-control > input, .pf-v5-c-form-control > textarea { min-height: 48px; padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--field); color: var(--text); font: 400 1rem/1.5 var(--body); }
+.pf-v5-c-form-control > input[aria-invalid='true'], .pf-v5-c-form-control > textarea[aria-invalid='true'] { border-color: var(--danger); }
+.pf-v5-c-input-group { align-items: stretch; }
+.pf-v5-c-input-group .pf-v5-c-form-control > input { border-right-width: 0; border-radius: 8px 0 0 8px; }
+.pf-v5-c-button.pf-m-control { min-width: 48px; height: 100%; border: 1px solid var(--line-strong); border-radius: 0 8px 8px 0; background: var(--field); color: var(--text); }
+.pf-v5-c-button.pf-m-control::after { display: none; }
+.pf-v5-c-button.pf-m-control:hover { color: var(--pink-light); }
+input:-webkit-autofill { box-shadow: inset 0 0 0 5rem #2a0b38; -webkit-text-fill-color: var(--text); }
+
+.pf-v5-c-check { align-items: center; margin-top: 8px; }
+.pf-v5-c-check__label { color: var(--text); }
+.pf-v5-c-check__input { width: 20px; height: 20px; margin: 0; accent-color: var(--pink); }
+
+.pf-v5-c-button.pf-m-primary, .pf-v5-c-button.pf-m-secondary { min-height: 48px; border: 1px solid var(--pink); border-radius: 8px; background: var(--pink); color: var(--bg); font: 600 1rem/1.2 var(--body); transition: background-color 160ms, border-color 160ms; }
+.pf-v5-c-button.pf-m-secondary { border-color: var(--line-strong); background: transparent; color: var(--text); }
+.pf-v5-c-button.pf-m-primary::after, .pf-v5-c-button.pf-m-secondary::after { display: none; }
+.pf-v5-c-button.pf-m-primary:hover { border-color: var(--pink-light); background: var(--pink-light); color: var(--bg); }
+.pf-v5-c-button.pf-m-secondary:hover { border-color: var(--pink); background: rgb(255 127 183 / 0.12); color: var(--text); }
+
+a, .pf-v5-c-button.pf-m-link { color: var(--pink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
+a:hover { color: var(--pink-light); }
+:focus-visible { outline: 3px solid var(--pink-light) !important; outline-offset: 3px; }
+
+/* The password field and its eye button share one focus ring */
+.pf-v5-c-input-group { border-radius: 8px; }
+.pf-v5-c-input-group:has(input:focus-visible) { outline: 3px solid var(--pink-light); outline-offset: 3px; }
+.pf-v5-c-input-group input:focus-visible { outline: none !important; }
+.pf-v5-c-input-group .pf-m-control:focus-visible { outline-offset: -5px; }
+
+.pf-v5-c-alert { margin-bottom: 18px; padding: 12px 16px; border: 1px solid var(--line-strong); border-radius: 8px; background: #2a0b38; box-shadow: none; }
+.pf-v5-c-alert.pf-m-danger { border-color: var(--danger); }
+.pf-v5-c-alert__title, .pf-v5-c-alert__icon { color: var(--text); font-weight: 500; }
+.pf-v5-c-helper-text__item-text { color: var(--text-muted); }
+.pf-v5-c-helper-text__item-text.pf-m-error { color: var(--danger); }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

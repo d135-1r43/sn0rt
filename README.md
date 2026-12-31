@@ -46,59 +46,27 @@ Start the application with live reload (snort reloading?):
 
 **Boom!** 💥 Your snortener is now running at:
 - 🏠 **Homepage**: http://localhost:8080 - The fabulous landing page
-- 👑 **Your Links**: http://localhost:8080/admin - Where the magic happens (default: `admin`/`admin`)
+- 👑 **Your Links**: http://localhost:8080/admin - Where the magic happens (log in as `alice`/`alice-oink-oink`)
 - 🛠️ **Dev UI**: http://localhost:8080/q/dev/ - For the curious minds
 - 📚 **API Docs**: http://localhost:8080/q/swagger-ui - Because documentation matters
 
-### ⚙️ Configuration (Make It Yours)
+In dev mode a local Keycloak starts by itself. `alice` is an admin, `bob` and `carol` are ordinary users; passwords are `<name>-oink-oink`.
 
-**Pro tip**: Don't use the default `admin`/`admin` credentials in production. That's just asking for trouble. 🙈
+### 🔑 Login (Keycloak, and Only Keycloak)
 
-Set your admin credentials via environment variables:
-
-```bash
-export ADMIN_USERNAME=your-username
-export ADMIN_PASSWORD=super-secret-password
-```
-
-Or configure in `application.properties`:
-
-```properties
-sn0rt.admin.username=your-username
-sn0rt.admin.password=super-secret-password
-sn0rt.base-url=https://your-domain.com
-```
-
-The admin is only created if it doesn't exist yet. After that, change the password under **your name → Change password**.
+Everyone logs in through Keycloak; sn0rt stores no passwords. The realm, including the login pages, is in `keycloak/` and is imported when Keycloak starts for the first time. Later changes to the realm file don't reach an existing realm.
 
 ### 👥 Users (No Spammers in the Pigsty)
 
-1. New users request access at `/register` or log in with Keycloak.
-2. They wait until the admin accepts them under **Users** (`/admin/users`).
-3. Accepted users see and manage only their own links. The admin sees all links.
+1. New people choose **Request access** on the login page and say what they need sn0rt for.
+2. They wait until an admin accepts them under **Users** (`/admin/users`).
+3. Accepted users see and manage only their own links. Admins see all links.
 
-Blocking a user also stops all of their short URLs. To turn off registration, set `REGISTRATION_ENABLED=false`.
+Blocking a user also stops all of their short URLs. To turn off new requests, set `REGISTRATION_ENABLED=false` before the first start, or switch off *User registration* in Keycloak later.
 
-Set `SESSION_ENCRYPTION_KEY` (at least 16 characters) in production, otherwise everyone is logged out on restart.
+### 👑 The First Admin
 
-### 🔑 Keycloak Login (Optional)
-
-Create a confidential OpenID Connect client in Keycloak with:
-- Valid redirect URI: `https://your-domain.com/login/keycloak`
-- Valid post logout redirect URI: `https://your-domain.com/login`
-
-```bash
-export KEYCLOAK_ENABLED=true
-export KEYCLOAK_URL=https://keycloak.your-domain.com/realms/your-realm
-export KEYCLOAK_CLIENT_ID=sn0rt
-export KEYCLOAK_CLIENT_SECRET=client-secret
-```
-
-Keycloak users need the admin's approval too, and Keycloak roles are ignored. They can't use the REST API, which needs a sn0rt password.
-
-Behind a TLS reverse proxy, also set `QUARKUS_HTTP_PROXY_PROXY_ADDRESS_FORWARDING=true` so that redirects use `https`. Only do this if the proxy overwrites the `X-Forwarded-*` headers.
-
-In dev mode, a local Keycloak starts automatically with the users `alice`/`alice` and `bob`/`bob`. Set `KEYCLOAK_ENABLED=false` to skip it.
+On the first start, Keycloak creates the user `ADMIN_USERNAME` with the one-time password `ADMIN_PASSWORD`. It asks for a new password at the first login. To make someone else an admin, give them the realm role `admin` in Keycloak.
 
 ## 🐳 Docker Deployment (Containerized Snorting)
 
@@ -109,16 +77,29 @@ In dev mode, a local Keycloak starts automatically with the users `alice`/`alice
 docker build -f src/main/docker/Dockerfile.jvm -t sn0rt:latest .
 ```
 
-### Run with Docker
+### Run with Docker Compose
 
 ```bash
-docker run -p 8080:8080 \
-  -e ADMIN_USERNAME=admin \
-  -e ADMIN_PASSWORD=secure-password \
-  -e QUARKUS_DATASOURCE_JDBC_URL=jdbc:postgresql://host.docker.internal:5432/sn0rt \
-  -e QUARKUS_DATASOURCE_USERNAME=postgres \
-  -e QUARKUS_DATASOURCE_PASSWORD=postgres \
-  sn0rt:latest
+cp .env.example .env   # then fill in the passwords
+docker compose up -d
+```
+
+sn0rt runs on http://localhost:8080 and Keycloak's admin console on http://localhost:8181.
+
+### Deploy with Coolify
+
+`compose.coolify.yml` runs sn0rt and its Keycloak on one domain, with the login pages under `/auth`.
+
+1. Create two PostgreSQL databases: one with user and database `sn0rt`, one with user and database `keycloak`.
+2. Create an application from this repository with the build pack *Docker Compose* and the file `/compose.coolify.yml`. Turn on *Preserve repository during deployment*.
+3. Set `PUBLIC_URL`, `ADMIN_EMAIL`, `DB_HOST`, `DB_PASSWORD`, `KEYCLOAK_DB_HOST` and `KEYCLOAK_DB_PASSWORD`. The hosts are the databases' UUIDs.
+4. Give the `caddy` service your domain and deploy.
+5. Log in as `admin` with the generated `SERVICE_PASSWORD_SN0RTADMIN`.
+
+Keycloak's admin console is not public. Reach it through SSH, then open http://localhost:8181/auth/admin:
+
+```bash
+ssh -L 8181:localhost:8181 your-server
 ```
 
 ### 📦 GitHub Container Registry
@@ -126,7 +107,7 @@ docker run -p 8080:8080 \
 We've got CI/CD! Every push to `main` automatically builds and publishes a fresh Docker image:
 
 ```bash
-docker pull ghcr.io/d135-1r43/sn0rt:latest
+docker pull ghcr.io/d135-1r43/sn0rt:snapshot
 ```
 
 ## 🔨 Building and Testing
@@ -183,16 +164,26 @@ Just go to http://localhost:8080/admin and use the fancy web form.
 
 **Option 2: The Cool Way** 😎
 
-The API needs the username and password of an accepted user.
+The API needs an access token of an accepted user. Get one by approving a code in your browser (install `jq` first):
+
+```bash
+REALM=https://your-domain.com/auth/realms/sn0rt   # the dev Keycloak's address is in the Dev UI
+LOGIN=$(curl -s -d client_id=sn0rt-cli $REALM/protocol/openid-connect/auth/device)
+echo "$LOGIN" | jq -r .verification_uri_complete   # open this and approve
+TOKEN=$(curl -s -d client_id=sn0rt-cli -d grant_type=urn:ietf:params:oauth:grant-type:device_code \
+  -d device_code=$(echo "$LOGIN" | jq -r .device_code) $REALM/protocol/openid-connect/token | jq -r .access_token)
+```
+
+The token is valid for 15 minutes.
 
 ```bash
 # Let us pick a random code for you
-curl -u admin:admin -X POST http://localhost:8080/shorten \
+curl -H "Authorization: Bearer $TOKEN" -X POST http://localhost:8080/shorten \
   -H "Content-Type: application/json" \
   -d '{"url": "https://example.com/very/long/url"}'
 
 # Be fancy with a custom code
-curl -u admin:admin -X POST http://localhost:8080/shorten \
+curl -H "Authorization: Bearer $TOKEN" -X POST http://localhost:8080/shorten \
   -H "Content-Type: application/json" \
   -d '{"url": "https://example.com/very/long/url", "customCode": "my-awesome-link"}'
 ```
@@ -208,13 +199,13 @@ It redirects! Like magic! ✨
 ### Get Stats
 
 ```bash
-curl -u admin:admin http://localhost:8080/stats/{shortCode}
+curl -H "Authorization: Bearer $TOKEN" http://localhost:8080/stats/{shortCode}
 ```
 
 ### Download QR Code PDF
 
 ```bash
-curl -u admin:admin http://localhost:8080/admin/qr/{shortCode}/pdf -o qr-code.pdf
+curl -H "Authorization: Bearer $TOKEN" http://localhost:8080/admin/qr/{shortCode}/pdf -o qr-code.pdf
 ```
 
 Perfect for printing and sticking on everything! 📄
@@ -232,8 +223,7 @@ Built with love and these awesome technologies:
 | Qute | Templating that doesn't make you cry |
 | [Quarkus QR Code](https://docs.quarkiverse.io/quarkus-barcode/dev/index.html) | For those fancy scannable squares |
 | [Quarkus PDFBox](https://docs.quarkiverse.io/quarkus-pdfbox/dev/index.html) | PDF generation without the headache |
-| Quarkus Security JPA | Keeps the bad guys out with BCrypt |
-| Quarkus OIDC | Login with Keycloak |
+| Keycloak + Quarkus OIDC | Keeps the bad guys out |
 | GitHub Actions | Automatic builds because manual is for chumps |
 
 ## 🤝 Contributing

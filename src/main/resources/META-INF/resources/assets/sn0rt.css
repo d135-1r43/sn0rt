@@ -437,49 +437,6 @@ h3 {
     white-space: nowrap;
 }
 
-.auth {
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-    width: min(400px, 100% - 40px);
-    margin: 0 auto;
-    padding: clamp(32px, 10vh, 96px) 0 48px;
-}
-
-.auth .brand {
-    align-self: flex-start;
-    margin-bottom: 12px;
-}
-
-.auth h1 {
-    font-size: 1.625rem;
-}
-
-.auth p {
-    color: var(--text-muted);
-}
-
-.auth .alert {
-    margin: 0;
-}
-
-.auth strong {
-    color: var(--text);
-}
-
-.stack {
-    display: grid;
-    gap: 16px;
-}
-
-textarea.input {
-    display: block;
-    height: auto;
-    padding: 10px 14px;
-    line-height: 1.5;
-    resize: vertical;
-}
-
 .narrow {
     max-width: 520px;
 }

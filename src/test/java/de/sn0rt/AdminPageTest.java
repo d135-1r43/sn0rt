@@ -39,7 +39,7 @@ class AdminPageTest
 
 		// when & then
 		given()
-			.auth().basic("admin", "admin")
+			.cookies(KeycloakLogin.session("alice"))
 			.when()
 			.get("/admin")
 			.then()
@@ -59,7 +59,7 @@ class AdminPageTest
 
 		// when & then
 		given()
-			.auth().basic("admin", "admin")
+			.cookies(KeycloakLogin.session("alice"))
 			.when()
 			.get("/admin")
 			.then()
@@ -84,7 +84,7 @@ class AdminPageTest
 
 		// when & then
 		given()
-			.auth().basic("admin", "admin")
+			.cookies(KeycloakLogin.session("alice"))
 			.when()
 			.get("/admin")
 			.then()
@@ -102,7 +102,7 @@ class AdminPageTest
 
 		// when & then
 		given()
-			.auth().basic("admin", "admin")
+			.cookies(KeycloakLogin.session("alice"))
 			.redirects().follow(false)
 			.contentType(ContentType.URLENC)
 			.formParam("url", testUrl)
@@ -122,7 +122,7 @@ class AdminPageTest
 
 		// when & then
 		given()
-			.auth().basic("admin", "admin")
+			.cookies(KeycloakLogin.session("alice"))
 			.redirects().follow(false)
 			.contentType(ContentType.URLENC)
 			.formParam("url", testUrl)
@@ -143,7 +143,7 @@ class AdminPageTest
 
 		// when & then
 		given()
-			.auth().basic("admin", "admin")
+			.cookies(KeycloakLogin.session("alice"))
 			.redirects().follow(false)
 			.contentType(ContentType.URLENC)
 			.when()
@@ -162,7 +162,7 @@ class AdminPageTest
 
 		// when & then
 		given()
-			.auth().basic("admin", "admin")
+			.cookies(KeycloakLogin.session("alice"))
 			.redirects().follow(false)
 			.contentType(ContentType.URLENC)
 			.formParam("url", blankUrl)
@@ -182,7 +182,7 @@ class AdminPageTest
 
 		// when & then
 		given()
-			.auth().basic("admin", "admin")
+			.cookies(KeycloakLogin.session("alice"))
 			.redirects().follow(false)
 			.contentType(ContentType.URLENC)
 			.formParam("url", "https://example.com/second")
@@ -203,7 +203,7 @@ class AdminPageTest
 
 		// when & then
 		given()
-			.auth().basic("admin", "admin")
+			.cookies(KeycloakLogin.session("alice"))
 			.queryParam("success", successMessage)
 			.when()
 			.get("/admin")
@@ -222,7 +222,7 @@ class AdminPageTest
 
 		// when & then
 		given()
-			.auth().basic("admin", "admin")
+			.cookies(KeycloakLogin.session("alice"))
 			.queryParam("error", errorMessage)
 			.when()
 			.get("/admin")
@@ -241,7 +241,7 @@ class AdminPageTest
 
 		// when & then
 		given()
-			.auth().basic("admin", "admin")
+			.cookies(KeycloakLogin.session("alice"))
 			.when()
 			.get("/admin")
 			.then()
@@ -259,7 +259,7 @@ class AdminPageTest
 
 		// when & then
 		given()
-			.auth().basic("admin", "admin")
+			.cookies(KeycloakLogin.session("alice"))
 			.when()
 			.get("/admin")
 			.then()
@@ -278,7 +278,7 @@ class AdminPageTest
 
 		// when
 		given()
-			.auth().basic("admin", "admin")
+			.cookies(KeycloakLogin.session("alice"))
 			.redirects().follow(false)
 			.contentType(ContentType.URLENC)
 			.formParam("url", testUrl)
@@ -304,7 +304,7 @@ class AdminPageTest
 
 		// when & then
 		String location = given()
-			.auth().basic("admin", "admin")
+			.cookies(KeycloakLogin.session("alice"))
 			.redirects().follow(false)
 			.contentType(ContentType.URLENC)
 			.formParam("url", testUrl)
@@ -332,7 +332,7 @@ class AdminPageTest
 
 		// when & then
 		byte[] pdf = given()
-			.auth().basic("admin", "admin")
+			.cookies(KeycloakLogin.session("alice"))
 			.when()
 			.get("/admin/qr/" + shortCode + "/pdf")
 			.then()
@@ -357,7 +357,7 @@ class AdminPageTest
 
 		// when & then
 		given()
-			.auth().basic("admin", "admin")
+			.cookies(KeycloakLogin.session("alice"))
 			.when()
 			.get("/admin/qr/" + nonExistentCode + "/pdf")
 			.then()
@@ -372,7 +372,7 @@ class AdminPageTest
 
 		// when & then
 		String html = given()
-			.auth().basic("admin", "admin")
+			.cookies(KeycloakLogin.session("alice"))
 			.when()
 			.get("/admin")
 			.then()

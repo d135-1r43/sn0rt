@@ -1,0 +1,98 @@
+# sn0rt behind Coolify's Traefik. Coolify reads this file straight from the repo.
+#   Build pack "Docker Compose", with "Preserve repository during deployment" switched on,
+#   because the files mounted from ./deploy and ./keycloak must be on the server.
+#   Domains go on the caddy service: https://sn0rt.de,https://www.sn0rt.de
+# Coolify generates every SERVICE_PASSWORD_*. The other variables: see .env.example.
+# The databases are Coolify resources of their own, because Coolify only backs up those.
+# DB_HOST and KEYCLOAK_DB_HOST are their UUIDs, which are also their host names in Coolify's network.
+services:
+  # Traefik handles HTTPS; Caddy only decides which paths are public
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    expose: ["80"]
+    environment:
+      PUBLIC_URL: ${PUBLIC_URL:?}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1/"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    depends_on:
+      sn0rt-app: { condition: service_healthy }
+
+  sn0rt-app:
+    image: ghcr.io/d135-1r43/sn0rt:${SN0RT_VERSION:-snapshot}
+    pull_policy: always
+    restart: unless-stopped
+    environment:
+      SN0RT_BASE_URL: ${PUBLIC_URL}
+      QUARKUS_DATASOURCE_JDBC_URL: jdbc:postgresql://${DB_HOST:?}:5432/sn0rt
+      QUARKUS_DATASOURCE_USERNAME: sn0rt
+      QUARKUS_DATASOURCE_PASSWORD: ${DB_PASSWORD:?}
+      KEYCLOAK_URL: http://sn0rt-keycloak:8080/auth/realms/sn0rt
+      KEYCLOAK_CLIENT_SECRET: ${SERVICE_PASSWORD_64_OIDC}
+      # Only Caddy reaches the app, so its forwarding headers can be trusted
+      QUARKUS_HTTP_PROXY_PROXY_ADDRESS_FORWARDING: "true"
+      QUARKUS_HTTP_PROXY_ALLOW_X_FORWARDED: "true"
+      QUARKUS_HTTP_PROXY_ENABLE_FORWARDED_HOST: "true"
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/localhost/8080 && printf 'GET /q/health/ready HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q '200 OK' <&3"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    depends_on:
+      sn0rt-keycloak: { condition: service_healthy }
+    networks: [default, coolify]
+
+  sn0rt-keycloak:
+    image: quay.io/keycloak/keycloak:26.8.4
+    restart: unless-stopped
+    command: start --import-realm
+    # Admin console, on this machine only: http://localhost:8181/auth/admin
+    ports: ["127.0.0.1:${KEYCLOAK_ADMIN_PORT:-8181}:8080"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${SERVICE_PASSWORD_64_KEYCLOAKADMIN}
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://${KEYCLOAK_DB_HOST:?}:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?}
+      KC_HOSTNAME: ${PUBLIC_URL}/auth
+      KC_HOSTNAME_ADMIN: http://localhost:${KEYCLOAK_ADMIN_PORT:-8181}/auth
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HTTP_ENABLED: "true"
+      KC_HTTP_RELATIVE_PATH: /auth
+      KC_HTTP_MANAGEMENT_RELATIVE_PATH: /
+      KC_PROXY_HEADERS: xforwarded
+      KC_HEALTH_ENABLED: "true"
+      # Filled into keycloak/realm-sn0rt.json when the realm is first created
+      PUBLIC_URL: ${PUBLIC_URL}
+      OIDC_CLIENT_SECRET: ${SERVICE_PASSWORD_64_OIDC}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?}
+      ADMIN_PASSWORD: ${SERVICE_PASSWORD_SN0RTADMIN}
+      REGISTRATION_ENABLED: ${REGISTRATION_ENABLED:-true}
+      MAIL_ENABLED: ${MAIL_ENABLED:-false}
+      SMTP_HOST: ${SMTP_HOST:-localhost}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_FROM: ${SMTP_FROM:-sn0rt@localhost}
+      SMTP_AUTH: ${SMTP_AUTH:-true}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-true}
+    volumes:
+      - ./keycloak/realm-sn0rt.json:/opt/keycloak/data/import/sn0rt-realm.json:ro
+      - ./keycloak/themes/sn0rt:/opt/keycloak/themes/sn0rt:ro
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/localhost/9000 && printf 'GET /health/ready HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q '200 OK' <&3"]
+      interval: 5s
+      timeout: 3s
+      retries: 60
+    networks: [default, coolify]
+
+networks:
+  coolify:
+    external: true

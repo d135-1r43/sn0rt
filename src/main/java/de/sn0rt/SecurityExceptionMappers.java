@@ -23,7 +23,7 @@ public class SecurityExceptionMappers
 			return Response.seeOther(URI.create("/login")).build();
 		}
 		return Response.status(Response.Status.UNAUTHORIZED)
-			.header(HttpHeaders.WWW_AUTHENTICATE, "Basic realm=\"sn0rt\"")
+			.header(HttpHeaders.WWW_AUTHENTICATE, "Bearer")
 			.type(MediaType.APPLICATION_JSON)
 			.entity(new ShortUrlResource.ErrorResponse("Login required"))
 			.build();

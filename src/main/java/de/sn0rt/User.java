@@ -1,10 +1,6 @@
 package de.sn0rt;
 
 import io.quarkus.hibernate.orm.panache.PanacheEntity;
-import io.quarkus.security.jpa.Password;
-import io.quarkus.security.jpa.Roles;
-import io.quarkus.security.jpa.UserDefinition;
-import io.quarkus.security.jpa.Username;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -15,20 +11,11 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "users")
-@UserDefinition
 public class User extends PanacheEntity
 {
 	public static final String ADMIN = "admin";
 	public static final String USER = "user";
 
-	@Username
-	@Column(unique = true)
-	public String username;
-
-	@Password
-	public String password;
-
-	@Roles
 	public String role;
 
 	@Enumerated(EnumType.STRING)
@@ -56,10 +43,5 @@ public class User extends PanacheEntity
 	public boolean isActive()
 	{
 		return status == UserStatus.ACTIVE;
-	}
-
-	public boolean isKeycloak()
-	{
-		return oidcSubject != null;
 	}
 }

@@ -1,0 +1,114 @@
+{
+  "realm": "sn0rt",
+  "enabled": true,
+  "displayName": "sn0rt",
+  "displayNameHtml": "sn0rt",
+  "loginTheme": "sn0rt",
+  "sslRequired": "external",
+  "registrationAllowed": "${REGISTRATION_ENABLED}",
+  "registrationEmailAsUsername": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "rememberMe": true,
+  "verifyEmail": "${MAIL_ENABLED}",
+  "resetPasswordAllowed": "${MAIL_ENABLED}",
+  "editUsernameAllowed": false,
+  "bruteForceProtected": true,
+  "permanentLockout": false,
+  "failureFactor": 10,
+  "maxFailureWaitSeconds": 900,
+  "passwordPolicy": "length(12) and notEmail and notUsername",
+  "ssoSessionIdleTimeout": 43200,
+  "ssoSessionMaxLifespan": 604800,
+  "accessTokenLifespan": 900,
+  "smtpServer": {
+    "host": "${SMTP_HOST}",
+    "port": "${SMTP_PORT}",
+    "from": "${SMTP_FROM}",
+    "fromDisplayName": "sn0rt",
+    "auth": "${SMTP_AUTH}",
+    "user": "${SMTP_USER}",
+    "password": "${SMTP_PASSWORD}",
+    "starttls": "${SMTP_STARTTLS}"
+  },
+  "roles": {
+    "realm": [
+      { "name": "admin", "description": "Accepts and blocks sn0rt users and sees all links" }
+    ]
+  },
+  "users": [
+    {
+      "username": "${ADMIN_USERNAME}",
+      "email": "${ADMIN_EMAIL}",
+      "emailVerified": true,
+      "enabled": true,
+      "attributes": { "reason": ["Runs sn0rt"] },
+      "credentials": [{ "type": "password", "value": "${ADMIN_PASSWORD}", "temporary": true }],
+      "requiredActions": ["UPDATE_PASSWORD"],
+      "realmRoles": ["admin"]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "sn0rt",
+      "name": "sn0rt",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${OIDC_CLIENT_SECRET}",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "rootUrl": "${PUBLIC_URL}",
+      "baseUrl": "/",
+      "redirectUris": ["${PUBLIC_URL}/login"],
+      "webOrigins": [],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "${PUBLIC_URL}/"
+      },
+      "protocolMappers": [
+        {
+          "name": "reason",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": { "user.attribute": "reason", "claim.name": "reason", "jsonType.label": "String", "id.token.claim": "true" }
+        }
+      ]
+    },
+    {
+      "clientId": "sn0rt-cli",
+      "name": "sn0rt API",
+      "description": "Lets scripts call the REST API as the person who approves them in the browser",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "attributes": { "oauth2.device.authorization.grant.enabled": "true" },
+      "protocolMappers": [
+        {
+          "name": "reason",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": { "user.attribute": "reason", "claim.name": "reason", "jsonType.label": "String", "access.token.claim": "true" }
+        }
+      ]
+    }
+  ],
+  "components": {
+    "org.keycloak.userprofile.UserProfileProvider": [
+      {
+        "providerId": "declarative-user-profile",
+        "config": {
+          "kc.user.profile.config": [
+            "{\"attributes\": [{\"name\": \"username\", \"displayName\": \"${username}\", \"validations\": {\"length\": {\"min\": 3, \"max\": 40}, \"username-prohibited-characters\": {}, \"up-username-not-idn-homograph\": {}}, \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\", \"user\"]}, \"multivalued\": false}, {\"name\": \"email\", \"displayName\": \"${email}\", \"validations\": {\"email\": {}, \"length\": {\"max\": 255}}, \"required\": {\"roles\": [\"user\"]}, \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\", \"user\"]}, \"multivalued\": false}, {\"name\": \"reason\", \"displayName\": \"What will you use sn0rt for?\", \"annotations\": {\"inputType\": \"textarea\", \"inputTypeRows\": \"3\", \"inputTypeMaxlength\": \"500\"}, \"validations\": {\"length\": {\"max\": 500}}, \"required\": {\"roles\": [\"user\"]}, \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\", \"user\"]}, \"multivalued\": false}], \"groups\": []}"
+          ]
+        }
+      }
+    ]
+  }
+}

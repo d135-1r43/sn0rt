@@ -1,0 +1,40 @@
+# Plain HTTP behind a TLS proxy such as Coolify's Traefik
+{
+	servers {
+		# Keep the proxy's X-Forwarded-* headers. Only the proxy can reach this container.
+		trusted_proxies static private_ranges
+	}
+}
+
+:80 {
+	encode zstd gzip
+
+	# The login only accepts the exact PUBLIC_URL
+	@www header_regexp Host ^www\.
+	redir @www {$PUBLIC_URL}{uri} permanent
+
+	# Only the login pages are public. Keycloak's admin console and admin API are not, see README.md.
+	@signin path /auth/realms/sn0rt /auth/realms/sn0rt/* /auth/resources/*
+	handle @signin {
+		reverse_proxy sn0rt-keycloak:8080
+	}
+
+	@docs path /q/swagger-ui /q/swagger-ui/* /q/openapi
+	handle @docs {
+		reverse_proxy sn0rt-app:8080
+	}
+
+	@internal path /auth /auth/* /q /q/*
+	handle @internal {
+		respond 404
+	}
+
+	handle {
+		header {
+			X-Content-Type-Options nosniff
+			X-Frame-Options SAMEORIGIN
+			Referrer-Policy strict-origin-when-cross-origin
+		}
+		reverse_proxy sn0rt-app:8080
+	}
+}

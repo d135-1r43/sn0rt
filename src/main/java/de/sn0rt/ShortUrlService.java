@@ -22,7 +22,7 @@ public class ShortUrlService
 {
 	private static final int MAX_URL_LENGTH = 2048;
 	private static final Pattern CUSTOM_CODE = Pattern.compile("[A-Za-z0-9_-]{1,64}");
-	private static final Set<String> RESERVED_CODES = Set.of("account", "admin", "assets", "j_security_check", "login", "logout", "q", "register", "shorten", "stats");
+	private static final Set<String> RESERVED_CODES = Set.of("account", "admin", "assets", "auth", "login", "logout", "q", "register", "shorten", "stats");
 
 	@Inject
 	ShortUrlRepository repository;

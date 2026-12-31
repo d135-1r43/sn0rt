@@ -1,0 +1,62 @@
+{
+  "realm": "sn0rt",
+  "users": [
+    {
+      "username": "alice",
+      "email": "alice@example.test",
+      "emailVerified": true,
+      "enabled": true,
+      "attributes": {
+        "reason": [
+          "Links for alice"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "alice-oink-oink",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "admin"
+      ]
+    },
+    {
+      "username": "bob",
+      "email": "bob@example.test",
+      "emailVerified": true,
+      "enabled": true,
+      "attributes": {
+        "reason": [
+          "Links for bob"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "bob-oink-oink",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "carol",
+      "email": "carol@example.test",
+      "emailVerified": true,
+      "enabled": true,
+      "attributes": {
+        "reason": [
+          "Links for carol"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "carol-oink-oink",
+          "temporary": false
+        }
+      ]
+    }
+  ]
+}
