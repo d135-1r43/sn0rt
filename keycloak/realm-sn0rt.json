@@ -45,7 +45,7 @@
       "attributes": { "reason": ["Runs sn0rt"] },
       "credentials": [{ "type": "password", "value": "${ADMIN_PASSWORD}", "temporary": true }],
       "requiredActions": ["UPDATE_PASSWORD"],
-      "realmRoles": ["admin"]
+      "realmRoles": ["default-roles-sn0rt", "admin"]
     }
   ],
   "clients": [

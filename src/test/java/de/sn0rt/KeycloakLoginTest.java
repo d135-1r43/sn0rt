@@ -110,6 +110,7 @@ class KeycloakLoginTest
 		// then
 		given().auth().oauth2(token).contentType("application/json").body("{\"url\":\"https://example.com\"}").post("/shorten")
 			.then().statusCode(200).body("originalUrl", containsString("example.com"));
+		given().auth().oauth2(token).accept("application/json").get(realmUrl + "/account/").then().statusCode(200);
 		given().auth().oauth2("not-a-token").get("/stats/any").then().statusCode(401);
 	}
 }

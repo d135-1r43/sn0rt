@@ -19,6 +19,7 @@
         }
       ],
       "realmRoles": [
+        "default-roles-sn0rt",
         "admin"
       ]
     },
@@ -38,6 +39,9 @@
           "value": "bob-oink-oink",
           "temporary": false
         }
+      ],
+      "realmRoles": [
+        "default-roles-sn0rt"
       ]
     },
     {
@@ -56,6 +60,9 @@
           "value": "carol-oink-oink",
           "temporary": false
         }
+      ],
+      "realmRoles": [
+        "default-roles-sn0rt"
       ]
     }
   ]
