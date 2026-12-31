@@ -48,7 +48,7 @@ Start the application with live reload (snort reloading?):
 - 🏠 **Homepage**: http://localhost:8080 - The fabulous landing page
 - 👑 **Admin Panel**: http://localhost:8080/admin - Where the magic happens (default: `admin`/`admin`)
 - 🛠️ **Dev UI**: http://localhost:8080/q/dev/ - For the curious minds
-- 📚 **API Docs**: http://localhost:8080/swagger-ui - Because documentation matters
+- 📚 **API Docs**: http://localhost:8080/q/swagger-ui - Because documentation matters
 
 ### ⚙️ Configuration (Make It Yours)
 

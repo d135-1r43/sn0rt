@@ -1,5 +1,6 @@
 package de.sn0rt;
 
+import io.quarkus.panache.common.Sort;
 import io.quarkus.qute.CheckedTemplate;
 import io.quarkus.qute.TemplateInstance;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
@@ -45,7 +46,7 @@ public class AdminPage
 	@Transactional
 	public TemplateInstance get(@QueryParam("error") String error, @QueryParam("success") String success)
 	{
-		List<ShortUrl> urls = repository.listAll();
+		List<ShortUrl> urls = repository.listAll(Sort.descending("createdAt"));
 		List<UrlWithQrCode> urlsWithQrCodes = urls.stream()
 			.map(url -> {
 				String fullUrl = baseUrl + "/" + url.shortCode;
