@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1a0520">
+    <title>Users - sn0rt</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/sn0rt.svg">
+    <link rel="stylesheet" href="/assets/sn0rt.css">
+    <script src="/assets/admin.js" defer></script>
+</head>
+<body>
+    <div class="admin">
+        {#include nav /}
+
+        <main>
+            {#if error}
+            <div class="alert alert-error" role="alert">{error}</div>
+            {/if}
+
+            {#if success}
+            <div class="alert alert-success" role="status">{success}</div>
+            {/if}
+
+            <section>
+                <h1>Waiting for approval ({pending.size()})</h1>
+                {#if pending.isEmpty()}
+                <div class="empty-state"><p>Nobody is waiting. New accounts show up here until you accept them.</p></div>
+                {#else}
+                <ul class="user-list">
+                    {#for user in pending}
+                    <li class="user-item">
+                        <div>
+                            <strong>{user.displayName}</strong>
+                            {#if user.reason}<p class="reason">{user.reason}</p>{/if}
+                            <div class="url-meta">
+                                {#if user.email}<span>{user.email}</span>{/if}
+                                <span>{#if user.keycloak}Keycloak{#else}sn0rt password{/if}</span>
+                                <span>Requested: {user.createdAt.format('yyyy-MM-dd HH:mm')}</span>
+                            </div>
+                        </div>
+                        <div class="user-actions">
+                            <form method="POST" action="/admin/users/{user.id}/accept"><button type="submit" class="btn btn-primary">Accept</button></form>
+                            <form method="POST" action="/admin/users/{user.id}/reject" data-confirm="Reject {user.displayName}?"><button type="submit" class="btn btn-danger">Reject</button></form>
+                        </div>
+                    </li>
+                    {/for}
+                </ul>
+                {/if}
+            </section>
+
+            <section class="urls">
+                <h2>Users ({users.size()})</h2>
+                <ul class="user-list">
+                    {#for item in users}
+                    <li class="user-item">
+                        <div>
+                            <strong>{item.user.displayName}</strong>
+                            {#if item.user.status.name() == 'BLOCKED'}<span class="blocked">Blocked</span>{/if}
+                            <div class="url-meta">
+                                {#if item.user.admin}<span>Admin</span>{/if}
+                                {#if item.user.email}<span>{item.user.email}</span>{/if}
+                                <span>{#if item.user.keycloak}Keycloak{#else}sn0rt password{/if}</span>
+                                <span>{item.links} {#if item.links == 1L}link{#else}links{/if}</span>
+                            </div>
+                        </div>
+                        {#if !item.user.admin}
+                        <div class="user-actions">
+                            {#if item.user.active}
+                            <form method="POST" action="/admin/users/{item.user.id}/block" data-confirm="Block {item.user.displayName}? All their short URLs will stop working."><button type="submit" class="btn btn-danger">Block</button></form>
+                            {#else}
+                            <form method="POST" action="/admin/users/{item.user.id}/accept"><button type="submit" class="btn ">Unblock</button></form>
+                            {/if}
+                        </div>
+                        {/if}
+                    </li>
+                    {/for}
+                </ul>
+            </section>
+        </main>
+    </div>
+</body>
+</html>

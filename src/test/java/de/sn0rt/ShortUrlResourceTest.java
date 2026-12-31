@@ -1,10 +1,12 @@
 package de.sn0rt;
 
 import io.quarkus.test.junit.QuarkusTest;
+import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static io.restassured.RestAssured.given;
@@ -17,10 +19,17 @@ class ShortUrlResourceTest
 	@Inject
 	ShortUrlRepository repository;
 
+	@BeforeEach
+	void login()
+	{
+		RestAssured.authentication = RestAssured.preemptive().basic("admin", "admin");
+	}
+
 	@AfterEach
 	@Transactional
 	void cleanup()
 	{
+		RestAssured.authentication = RestAssured.DEFAULT_AUTH;
 		repository.deleteAll();
 	}
 

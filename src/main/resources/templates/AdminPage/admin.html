@@ -11,9 +11,7 @@
 </head>
 <body>
     <div class="admin">
-        <header>
-            <a href="/" class="brand wordmark">{#include pig /}sn0rt</a>
-        </header>
+        {#include nav /}
 
         <main>
             {#if error}
@@ -40,7 +38,7 @@
             </section>
 
             <section class="urls">
-                <h2>All Short URLs ({urls.size()})</h2>
+                <h2>{#if nav.admin}All{#else}Your{/if} Short URLs ({urls.size()})</h2>
                 {#if urls.isEmpty()}
                 <div class="empty-state">
                     {#include pig /}
@@ -57,6 +55,7 @@
                             <div class="url-meta">
                                 <span>Created: <time datetime="{item.url.createdAt}">{item.url.createdAt.format('yyyy-MM-dd HH:mm')}</time></span>
                                 <span>ID: {item.url.id}</span>
+                                {#if nav.admin && item.owner}<span>Owner: {item.owner}</span>{/if}
                             </div>
                         </div>
                         <span class="stats">{item.url.clickCount} {#if item.url.clickCount == 1L}click{#else}clicks{/if}</span>
@@ -64,7 +63,7 @@
                             <button type="button" class="btn" data-copy hidden>Copy link</button>
                             <a href="/admin/qr/{item.url.shortCode}/pdf" class="btn" download>Download PDF</a>
                             <button type="button" class="btn" data-edit aria-expanded="false" aria-controls="edit-form-{item.url.id}">Edit URL</button>
-                            <form method="POST" action="/admin/delete/{item.url.shortCode}" data-delete-code="{item.url.shortCode}">
+                            <form method="POST" action="/admin/delete/{item.url.shortCode}" data-confirm="Delete /{item.url.shortCode}? The short URL and its QR code will stop working.">
                                 <button type="submit" class="btn btn-danger">Delete</button>
                             </form>
                         </div>

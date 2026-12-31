@@ -46,8 +46,8 @@ document.addEventListener('keydown', (event) => {
 });
 
 document.addEventListener('submit', (event) => {
-    const code = event.target.dataset.deleteCode;
-    if (code && !confirm(`Delete /${code}? The short URL and its QR code will stop working.`)) {
+    const question = event.target.dataset.confirm;
+    if (question && !confirm(question)) {
         event.preventDefault();
         return;
     }

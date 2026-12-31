@@ -3,6 +3,8 @@ package de.sn0rt;
 import io.quarkus.hibernate.orm.panache.PanacheEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 
@@ -26,6 +28,9 @@ public class ShortUrl extends PanacheEntity
 	@Column
 	public Long clickCount;
 
+	@ManyToOne(fetch = FetchType.LAZY)
+	public User owner;
+
 	public ShortUrl()
 	{
 		this.createdAt = LocalDateTime.now();
@@ -37,5 +42,10 @@ public class ShortUrl extends PanacheEntity
 		this();
 		this.shortCode = shortCode;
 		this.originalUrl = originalUrl;
+	}
+
+	public boolean isOwnedBy(User user)
+	{
+		return owner != null && owner.id.equals(user.id);
 	}
 }

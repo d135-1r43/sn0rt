@@ -39,7 +39,7 @@ public class LandingPage
 	@Transactional
 	public Response redirect(@PathParam("shortCode") String shortCode)
 	{
-		return repository.findByShortCode(shortCode)
+		return repository.findRedirectable(shortCode)
 			.map(shortUrl -> {
 				shortUrl.clickCount++;
 				repository.persist(shortUrl);

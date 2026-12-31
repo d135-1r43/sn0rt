@@ -1,0 +1,10 @@
+{@de.sn0rt.Nav nav}
+<header class="topbar">
+    <a href="/" class="brand wordmark">{#include pig /}sn0rt</a>
+    <nav aria-label="Main">
+        {#if nav.active}<a href="/admin">Links</a>{/if}
+        {#if nav.active && nav.admin}<a href="/admin/users">Users{#if nav.pending > 0} <span class="badge">{nav.pending}<span class="visually-hidden"> waiting</span></span>{/if}</a>{/if}
+        <a href="/account">{nav.name}</a>
+        <form method="POST" action="/logout"><button type="submit" class="btn">Log out</button></form>
+    </nav>
+</header>

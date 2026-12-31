@@ -36,8 +36,20 @@ services:
       ADMIN_USERNAME: admin
       ADMIN_PASSWORD: admin
 
-      # Base URL (update to your domain in production)
-      QUARKUS_APPLICATION_BASE_URL: http://localhost:8080
+      # Base URL used in QR codes (update to your domain in production)
+      SN0RT_BASE_URL: http://localhost:8080
+
+      # Keeps users logged in across restarts (openssl rand -base64 32)
+      SESSION_ENCRYPTION_KEY: ${SESSION_ENCRYPTION_KEY:-}
+
+      # Self-registration: new accounts wait until the admin accepts them
+      REGISTRATION_ENABLED: ${REGISTRATION_ENABLED:-true}
+
+      # Keycloak login (optional)
+      KEYCLOAK_ENABLED: ${KEYCLOAK_ENABLED:-false}
+      KEYCLOAK_URL: ${KEYCLOAK_URL:-}
+      KEYCLOAK_CLIENT_ID: ${KEYCLOAK_CLIENT_ID:-sn0rt}
+      KEYCLOAK_CLIENT_SECRET: ${KEYCLOAK_CLIENT_SECRET:-}
     ports:
       - "8080:8080"
     networks:

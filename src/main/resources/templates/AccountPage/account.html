@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1a0520">
+    <title>Your account - sn0rt</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/sn0rt.svg">
+    <link rel="stylesheet" href="/assets/sn0rt.css">
+    <script src="/assets/admin.js" defer></script>
+</head>
+<body>
+    <div class="admin">
+        {#include nav /}
+
+        <main>
+            {#if error}
+            <div class="alert alert-error" role="alert">{error}</div>
+            {/if}
+
+            {#if success}
+            <div class="alert alert-success" role="status">{success}</div>
+            {/if}
+
+            {#if user.status.name() == 'PENDING'}
+            <section class="waiting">
+                {#include pig /}
+                <h1>Waiting for approval</h1>
+                <p>An admin has to accept your account before you can create short URLs. Come back later and reload this page.</p>
+            </section>
+            {#else if user.status.name() == 'BLOCKED'}
+            <section class="waiting">
+                {#include pig /}
+                <h1>Account blocked</h1>
+                <p>An admin has blocked this account. You can't create short URLs, and your existing ones no longer work.</p>
+            </section>
+            {#else}
+            <section class="create narrow">
+                <h1>Your account</h1>
+                <dl class="facts">
+                    <dt>Name</dt><dd>{user.displayName}</dd>
+                    {#if user.email}<dt>Email</dt><dd>{user.email}</dd>{/if}
+                    <dt>Login</dt><dd>{#if user.keycloak}Keycloak{#else}sn0rt password{/if}</dd>
+                </dl>
+            </section>
+
+            {#if !user.keycloak}
+            <section class="create narrow">
+                <h2>Change password</h2>
+                <form method="POST" action="/account/password" class="stack">
+                    <div>
+                        <label for="currentPassword">Current password</label>
+                        <input class="input" type="password" id="currentPassword" name="currentPassword" autocomplete="current-password" required>
+                    </div>
+                    <div>
+                        <label for="newPassword">New password (at least 12 characters)</label>
+                        <input class="input" type="password" id="newPassword" name="newPassword" minlength="12" maxlength="72" autocomplete="new-password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Change password</button>
+                </form>
+            </section>
+            {/if}
+            {/if}
+        </main>
+    </div>
+</body>
+</html>

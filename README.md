@@ -46,7 +46,7 @@ Start the application with live reload (snort reloading?):
 
 **Boom!** 💥 Your snortener is now running at:
 - 🏠 **Homepage**: http://localhost:8080 - The fabulous landing page
-- 👑 **Admin Panel**: http://localhost:8080/admin - Where the magic happens (default: `admin`/`admin`)
+- 👑 **Your Links**: http://localhost:8080/admin - Where the magic happens (default: `admin`/`admin`)
 - 🛠️ **Dev UI**: http://localhost:8080/q/dev/ - For the curious minds
 - 📚 **API Docs**: http://localhost:8080/q/swagger-ui - Because documentation matters
 
@@ -68,6 +68,37 @@ sn0rt.admin.username=your-username
 sn0rt.admin.password=super-secret-password
 sn0rt.base-url=https://your-domain.com
 ```
+
+The admin is only created if it doesn't exist yet. After that, change the password under **your name → Change password**.
+
+### 👥 Users (No Spammers in the Pigsty)
+
+1. New users request access at `/register` or log in with Keycloak.
+2. They wait until the admin accepts them under **Users** (`/admin/users`).
+3. Accepted users see and manage only their own links. The admin sees all links.
+
+Blocking a user also stops all of their short URLs. To turn off registration, set `REGISTRATION_ENABLED=false`.
+
+Set `SESSION_ENCRYPTION_KEY` (at least 16 characters) in production, otherwise everyone is logged out on restart.
+
+### 🔑 Keycloak Login (Optional)
+
+Create a confidential OpenID Connect client in Keycloak with:
+- Valid redirect URI: `https://your-domain.com/login/keycloak`
+- Valid post logout redirect URI: `https://your-domain.com/login`
+
+```bash
+export KEYCLOAK_ENABLED=true
+export KEYCLOAK_URL=https://keycloak.your-domain.com/realms/your-realm
+export KEYCLOAK_CLIENT_ID=sn0rt
+export KEYCLOAK_CLIENT_SECRET=client-secret
+```
+
+Keycloak users need the admin's approval too, and Keycloak roles are ignored. They can't use the REST API, which needs a sn0rt password.
+
+Behind a TLS reverse proxy, also set `QUARKUS_HTTP_PROXY_PROXY_ADDRESS_FORWARDING=true` so that redirects use `https`. Only do this if the proxy overwrites the `X-Forwarded-*` headers.
+
+In dev mode, a local Keycloak starts automatically with the users `alice`/`alice` and `bob`/`bob`. Set `KEYCLOAK_ENABLED=false` to skip it.
 
 ## 🐳 Docker Deployment (Containerized Snorting)
 
@@ -152,14 +183,16 @@ Just go to http://localhost:8080/admin and use the fancy web form.
 
 **Option 2: The Cool Way** 😎
 
+The API needs the username and password of an accepted user.
+
 ```bash
 # Let us pick a random code for you
-curl -X POST http://localhost:8080/shorten \
+curl -u admin:admin -X POST http://localhost:8080/shorten \
   -H "Content-Type: application/json" \
   -d '{"url": "https://example.com/very/long/url"}'
 
 # Be fancy with a custom code
-curl -X POST http://localhost:8080/shorten \
+curl -u admin:admin -X POST http://localhost:8080/shorten \
   -H "Content-Type: application/json" \
   -d '{"url": "https://example.com/very/long/url", "customCode": "my-awesome-link"}'
 ```
@@ -175,7 +208,7 @@ It redirects! Like magic! ✨
 ### Get Stats
 
 ```bash
-curl http://localhost:8080/stats/{shortCode}
+curl -u admin:admin http://localhost:8080/stats/{shortCode}
 ```
 
 ### Download QR Code PDF
@@ -200,6 +233,7 @@ Built with love and these awesome technologies:
 | [Quarkus QR Code](https://docs.quarkiverse.io/quarkus-barcode/dev/index.html) | For those fancy scannable squares |
 | [Quarkus PDFBox](https://docs.quarkiverse.io/quarkus-pdfbox/dev/index.html) | PDF generation without the headache |
 | Quarkus Security JPA | Keeps the bad guys out with BCrypt |
+| Quarkus OIDC | Login with Keycloak |
 | GitHub Actions | Automatic builds because manual is for chumps |
 
 ## 🤝 Contributing

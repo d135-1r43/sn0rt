@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1a0520">
+    <title>Request access - sn0rt</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/sn0rt.svg">
+    <link rel="stylesheet" href="/assets/sn0rt.css">
+</head>
+<body>
+    <main class="auth">
+        <a href="/" class="brand wordmark">{#include pig /}sn0rt</a>
+        <h1>Request access</h1>
+        {#if error}
+        <div class="alert alert-error" role="alert">{error}</div>
+        {/if}
+        {#if open}
+        <p>An admin checks every new account to keep spam out.</p>
+        <form method="POST" action="/register" class="stack">
+            <div>
+                <label for="username">Username</label>
+                <input class="input" type="text" id="username" name="username" value="{username ?: ''}" minlength="3" maxlength="40" pattern="[A-Za-z0-9._\-]+" title="Letters, digits, dots, dashes and underscores" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+            </div>
+            <div>
+                <label for="email">Email</label>
+                <input class="input" type="email" id="email" name="email" value="{email ?: ''}" maxlength="255" autocomplete="email" required>
+            </div>
+            <div>
+                <label for="password">Password (at least 12 characters)</label>
+                <input class="input" type="password" id="password" name="password" minlength="12" maxlength="72" autocomplete="new-password" required>
+            </div>
+            <div>
+                <label for="reason">What will you use sn0rt for?</label>
+                <textarea class="input" id="reason" name="reason" rows="3" maxlength="500" required>{reason ?: ''}</textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Request access</button>
+        </form>
+        {#else}
+        <p>Registration is closed right now. Please try again later.</p>
+        {/if}
+        <p>Already have an account? <a href="/login">Log in</a>{#if keycloak} or <a href="/login/keycloak">use Keycloak</a>{/if}</p>
+    </main>
+</body>
+</html>

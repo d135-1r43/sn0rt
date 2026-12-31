@@ -29,7 +29,9 @@ public class Startup
 			User admin = new User();
 			admin.username = adminUsername;
 			admin.password = BcryptUtil.bcryptHash(adminPassword);
-			admin.role = "admin";
+			admin.displayName = adminUsername;
+			admin.role = User.ADMIN;
+			admin.status = UserStatus.ACTIVE;
 			userRepository.persist(admin);
 		}
 	}
